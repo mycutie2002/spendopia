@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spendopia – Spending Intelligence</title>
+    <meta name="description"
+        content="Analyze your bank spending with beautiful dashboards, automatic categorization, and insightful reports." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon"><i data-lucide="credit-card"></i></span>
+                <div class="logo-text-wrap">
+                    <span class="logo-text">Spendopia</span>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <a href="#how-it-works">How It Works</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#security">Security</a>
+                <a href="#login" class="nav-login">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Stop Guessing Where Your Money Goes</h1>
+            <p class="hero-subtitle">Upload your bank statement and discover hidden money leaks, your Spendopia Score,
+                and how much you could save.</p>
+            <div class="hero-cta-wrap">
+                <button class="btn btn-primary primary-hero-btn"
+                    onclick="document.getElementById('upload-section').scrollIntoView({behavior: 'smooth'})">Upload Bank
+                    Statement</button>
+                <button class="btn btn-secondary secondary-hero-btn">View Demo</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload-section" class="upload-section">
+        <div class="upload-card glass">
+            <div class="upload-icon-wrap">
+                <svg class="upload-icon" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="24" fill="url(#grad1)" />
+                    <defs>
+                        <linearGradient id="grad1" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1" />
+                            <stop offset="1" stop-color="#a855f7" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M24 30V18M18 24l6-6 6 6" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M16 34h16" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+            </div>
+            <h1 class="upload-title">Analyze Your Bank Statement</h1>
+            <p class="upload-subtitle">Discover your Spendopia Score, hidden money leaks, and potential savings.</p>
+
+            <label class="upload-drop-zone" id="drop-zone" for="csv-input">
+                <input type="file" id="csv-input" accept=".csv" hidden />
+                <div class="drop-icon"><i data-lucide="folder-open"></i></div>
+                <p class="drop-text">Drag &amp; drop CSV or click to upload</p>
+                <div class="upload-btn-wrap">
+                    <span class="btn btn-primary upload-primary-btn">Upload Bank Statement</span>
+                </div>
+                <p class="upload-social-proof">Most users uncover $1,000–$3,000 in potential yearly savings.</p>
+                <p class="drop-hint">CSV must include Date, Description, Amount</p>
+            </label>
+
+            <div class="sample-btn-wrap">
+                <button id="load-sample-btn" class="btn btn-secondary">Load Sample Data</button>
+            </div>
+
+            <div id="upload-error" class="upload-error hidden"></div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="trust-strip">
+            <div class="trust-badge-inline">
+                <span class="trust-icon"><i data-lucide="shield-check"></i></span>
+                <span class="trust-text">Secure Analysis</span>
+            </div>
+            <div class="trust-badge-inline">
+                <span class="trust-icon"><i data-lucide="trash-2"></i></span>
+                <span class="trust-text">Files Deleted After Processing</span>
+            </div>
+            <div class="trust-badge-inline">
+                <span class="trust-icon"><i data-lucide="shield"></i></span>
+                <span class="trust-text">Private Local Processing</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section (hidden until data loaded) -->
+    <section id="dashboard-section" class="dashboard hidden">
+
+        <!-- Dashboard Header -->
+        <div class="dash-header">
+            <div class="dash-header-left">
+                <h2 class="dash-title">Spending Dashboard</h2>
+                <p class="dash-tagline">See where your money is really going.</p>
+                <p class="dash-subtitle" id="dash-subtitle">February 2026</p>
+            </div>
+            <div class="dash-header-actions">
+                <button id="analyze-btn" class="btn btn-primary">✦ Analyze My Spending</button>
+                <button id="reset-btn" class="btn btn-ghost">← Upload New File</button>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card glass" id="kpi-total">
+                <span class="kpi-label">Total Spending</span>
+                <span class="kpi-value" id="kpi-total-value">$0.00</span>
+                <span class="kpi-sub" id="kpi-transactions"></span>
+            </div>
+            <div class="kpi-card glass" id="kpi-top-cat">
+                <span class="kpi-label">Largest Category</span>
+                <span class="kpi-value" id="kpi-top-cat-value">—</span>
+                <span class="kpi-sub" id="kpi-top-cat-sub"></span>
+            </div>
+            <div class="kpi-card glass" id="kpi-avg">
+                <span class="kpi-label">Avg. Transaction</span>
+                <span class="kpi-value" id="kpi-avg-value">$0.00</span>
+                <span class="kpi-sub" id="kpi-avg-sub">per purchase</span>
+            </div>
+            <div class="kpi-card glass" id="kpi-largest">
+                <span class="kpi-label">Largest Purchase</span>
+                <span class="kpi-value" id="kpi-largest-value">$0.00</span>
+                <span class="kpi-sub" id="kpi-largest-desc"></span>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+            <div class="chart-card glass">
+                <h3 class="chart-title">Category Breakdown</h3>
+                <div class="chart-wrap pie-wrap">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card glass">
+                <h3 class="chart-title">Weekly Spending Trends</h3>
+                <div class="chart-wrap bar-wrap">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Top 5 Categories + Largest Purchases -->
+        <div class="bottom-grid">
+
+            <!-- Top 5 Categories -->
+            <div class="accordion-section is-open" id="accordion-top-categories">
+                <div class="accordion-header">
+                    <div class="accordion-title-wrap">
+                        <i data-lucide="pie-chart" class="icon-report-title"></i>
+                        <h3 class="accordion-title">Top 5 Categories</h3>
+                    </div>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner">
+                        <ul class="category-list" id="top-categories-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Largest Purchases -->
+            <div class="accordion-section" id="accordion-largest-purchases">
+                <div class="accordion-header">
+                    <div class="accordion-title-wrap">
+                        <i data-lucide="shopping-bag" class="icon-report-title"></i>
+                        <h3 class="accordion-title">Largest Purchases</h3>
+                    </div>
+                    <span class="accordion-icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner">
+                        <ul class="purchase-list" id="largest-purchases-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AI Spending Insights -->
+        <div class="ai-panel glass" id="ai-panel">
+            <div class="ai-panel-header">
+                <div class="ai-panel-title-wrap">
+                    <span class="ai-panel-icon"><i data-lucide="sparkles"></i></span>
+                    <h3 class="ai-panel-title">Spending Insights</h3>
+                </div>
+                <p id="ai-insights-metadata" class="ai-insights-metadata"></p>
+            </div>
+
+            <!-- Idle State -->
+            <div id="ai-idle" class="ai-state ai-idle-state">
+                <div class="ai-idle-icon"><i data-lucide="search"></i></div>
+                <p class="ai-idle-text">Click <strong>"Analyze My Spending"</strong> to generate personalized insights
+                    from your financial data.</p>
+                <button id="ai-inline-analyze-btn" class="btn btn-primary" style="margin-top:20px;">
+                    ✦ Analyze My Spending
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="ai-loading" class="ai-state hidden">
+                <div class="ai-spinner-wrap">
+                    <div class="ai-spinner"></div>
+                    <p id="ai-loading-text" class="ai-loading-text">Analyzing your spending…</p>
+                </div>
+                <div class="ai-progress-container">
+                    <div id="ai-progress-bar" class="ai-progress-bar"></div>
+                </div>
+                <div class="ai-skeleton-grid">
+                    <div class="ai-skeleton"></div>
+                    <div class="ai-skeleton"></div>
+                    <div class="ai-skeleton ai-skeleton-short"></div>
+                    <div class="ai-skeleton"></div>
+                    <div class="ai-skeleton ai-skeleton-short"></div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="ai-error" class="ai-state hidden">
+                <div class="ai-error-icon"><i data-lucide="alert-triangle"></i></div>
+                <p class="ai-error-msg" id="ai-error-msg">Something went wrong. Please try again.</p>
+                <button id="ai-retry-btn" class="btn btn-secondary ai-retry-btn">Retry Analysis</button>
+            </div>
+
+            <!-- Success State -->
+            <div id="ai-success" class="ai-state hidden">
+
+                <!-- 1. Spendopia Score Hero Card -->
+                <div class="spendopia-score-card" id="spendopia-score-card">
+                    <div class="spendopia-score-content new-score-layout">
+                        <!-- Left Side: Main text-based score -->
+                        <div class="spendopia-score-main">
+                            <div class="score-number-wrapper">
+                                <span class="spendopia-score-number" id="spendopia-score-number">--</span>
+                            </div>
+                            <div class="score-denom-wrapper">
+                                <span class="spendopia-score-denom">/100</span>
+                            </div>
+                            <div class="spendopia-score-label-wrap">
+                                <span class="spendopia-score-label">Spendopia Score</span>
+                            </div>
+
+                            <span class="spendopia-rating-label" id="spendopia-rating-label">Analyzing...</span>
+
+                            <div class="spendopia-grade-wrap">
+                                <span class="spendopia-grade-badge" id="spendopia-grade-badge">—</span>
+                            </div>
+
+                            <div id="spendopia-score-change" class="spendopia-score-change hidden">
+                                <span class="score-change-badge" id="score-change-badge"></span>
+                                <span class="score-change-reason" id="score-change-reason">since last analysis</span>
+                            </div>
+
+                            <p class="spendopia-score-insight" id="spendopia-score-insight"></p>
+
+                            <!-- Improve Your Score Hints -->
+                            <div class="spendopia-improve-section hidden" id="spendopia-improve-section">
+                                <h5 class="improve-title">Improve Your Score</h5>
+                                <ul class="improve-list" id="spendopia-improve-list">
+                                    <!-- Injected by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-results-grid-vertical">
+
+                    <!-- 2. Biggest Money Drain -->
+                    <div class="ai-money-drain-headline" id="ai-money-drain-headline">
+                        <p class="ai-money-drain-label">Biggest Money Drain</p>
+                        <h3 class="ai-money-drain-title" id="ai-money-drain-text">Loading...</h3>
+                    </div>
+
+                    <!-- 3. Potential Savings -->
+                    <div class="ai-result-section ai-savings-card-wrap">
+                        <h4 class="ai-section-heading"><i data-lucide="piggy-bank" class="ai-section-icon"></i>
+                            Potential Savings</h4>
+                        <div class="ai-savings-card ai-savings-card-primary">
+                            <span class="ai-savings-headline">You could save this much per year</span>
+                            <span class="ai-savings-value" id="ai-annual-savings">$0</span>
+                            <p class="ai-savings-description">Small changes to your spending habits could add up to
+                                significant yearly savings.</p>
+                            <p class="ai-savings-reinforcement" id="ai-savings-reinforcement"></p>
+                        </div>
+                    </div>
+
+                    <!-- 4. Money Leaks -->
+                    <div class="accordion-section" id="accordion-leaks">
+                        <div class="accordion-header">
+                            <div class="accordion-title-wrap">
+                                <i data-lucide="alert-triangle" class="icon-report-title"></i>
+                                <h3 class="accordion-title">Money Leaks</h3>
+                            </div>
+                            <span class="accordion-icon">▶</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-content-inner">
+                                <div class="ai-leaks-card" id="ai-leaks-card">
+                                    <div class="ai-leak-header">
+                                        <span class="ai-leak-category" id="ai-leak-category">---</span>
+                                        <span class="ai-leak-monthly" id="ai-leak-monthly">$0/mo</span>
+                                    </div>
+                                    <div class="ai-leak-stats">
+                                        <div class="ai-leak-stat">
+                                            <span class="ai-leak-label">Yearly Cost</span>
+                                            <span class="ai-leak-value" id="ai-leak-yearly">$0</span>
+                                        </div>
+                                        <div class="ai-leak-stat">
+                                            <span class="ai-leak-label">Suggested Reduction</span>
+                                            <span class="ai-leak-value ai-reduction" id="ai-leak-reduction">$0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. True Cost of Your Habits -->
+                    <div class="accordion-section is-open" id="accordion-habits">
+                        <div class="accordion-header">
+                            <div class="accordion-title-wrap">
+                                <i data-lucide="clock" class="icon-report-title"></i>
+                                <h3 class="accordion-title">True Cost of Your Habits</h3>
+                            </div>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-content-inner">
+                                <div class="ai-habit-card" id="ai-habit-card">
+                                    <div class="ai-habit-content" id="ai-habit-content">
+                                        <div class="ai-habit-header">
+                                            <span class="ai-habit-category" id="ai-habit-category">---</span>
+                                        </div>
+                                        <div class="ai-habit-stats">
+                                            <div class="ai-habit-stat">
+                                                <span class="ai-habit-val" id="ai-habit-monthly">$0</span>
+                                                <span class="ai-habit-lab">per month</span>
+                                            </div>
+                                            <div class="ai-habit-stat">
+                                                <span class="ai-habit-val" id="ai-habit-yearly">$0</span>
+                                                <span class="ai-habit-lab">per year</span>
+                                            </div>
+                                            <div class="ai-habit-stat ai-habit-stat-highlight">
+                                                <span class="ai-habit-val" id="ai-habit-ten-year">$0</span>
+                                                <span class="ai-habit-lab">over 10 years</span>
+                                            </div>
+                                        </div>
+                                        <p class="ai-habit-savings-msg" id="ai-habit-savings-msg"></p>
+                                    </div>
+                                    <!-- Premium Overlay -->
+                                    <div class="ai-habit-overlay" id="ai-habit-overlay">
+                                        <div class="ai-premium-badge">✦ Premium Insight</div>
+                                        <div class="ai-lock-icon"><i data-lucide="lock"></i></div>
+                                        <h5 class="ai-lock-title">Your Hidden Cost</h5>
+                                        <p class="ai-lock-teaser" id="ai-lock-teaser">Your most expensive financial
+                                            habit may cost over <strong>$20,000</strong> over the next 10 years.</p>
+                                        <!-- Blurred preview hint -->
+                                        <div class="ai-preview-block" aria-hidden="true">
+                                            <div class="ai-preview-row">
+                                                <span class="ai-preview-label">10-Year Cost</span>
+                                                <span class="ai-preview-value ai-preview-blurred">$XX,XXX</span>
+                                            </div>
+                                            <div class="ai-preview-row">
+                                                <span class="ai-preview-label">Monthly Habit</span>
+                                                <span class="ai-preview-value ai-preview-blurred">$X,XXX</span>
+                                            </div>
+                                        </div>
+                                        <button class="ai-unlock-btn" id="ai-unlock-habit-btn"><i
+                                                data-lucide="lock-open"></i> Unlock Full Insight</button>
+                                        <p class="ai-lock-sub">Upgrade to Premium to reveal the full breakdown</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Savings Projection -->
+                    <div class="accordion-section is-open" id="accordion-projection">
+                        <div class="accordion-header">
+                            <div class="accordion-title-wrap">
+                                <i data-lucide="trending-up" class="icon-report-title"></i>
+                                <h3 class="accordion-title">Savings Projection</h3>
+                            </div>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-content-inner">
+                                <div class="ai-projection-card">
+                                    <div class="ai-projection-item">
+                                        <span class="ai-projection-label">1 Year Savings</span>
+                                        <span class="ai-projection-value" id="ai-proj-1y">$0</span>
+                                    </div>
+                                    <div class="ai-projection-item">
+                                        <span class="ai-projection-label">5 Year Savings</span>
+                                        <span class="ai-projection-value" id="ai-proj-5y">$0</span>
+                                    </div>
+                                    <div class="ai-projection-item">
+                                        <span class="ai-projection-label">10 Year Savings</span>
+                                        <span class="ai-projection-value" id="ai-proj-10y">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. Spending Roast -->
+                    <div class="ai-result-section ai-roast-section">
+                        <h4 class="ai-section-heading"><i data-lucide="zap" class="ai-section-icon"></i> Spending Roast
+                        </h4>
+                        <p class="ai-roast-text" id="ai-roast"></p>
+                        <div class="ai-roast-share-strip">
+                            <button id="roast-share-btn" class="roast-primary-share-btn btn" title="Share Roast">
+                                <i data-lucide="share-2" class="share-btn-icon"></i> Share Roast
+                            </button>
+                        </div>
+                    </div>
+
+                </div> <!-- End ai-results-grid-vertical -->
+
+                <div class="ai-reanalyze-wrap">
+                    <button id="ai-reanalyze-btn" class="btn btn-secondary">
+                        Re-Analyze Spending
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <p class="ai-trust-note"><i data-lucide="shield" class="icon-inline"></i> We don't store account numbers.
+            Uploads are deleted after analysis.</p>
+        </div>
+
+        <!-- Spending Report -->
+        <div class="accordion-section" id="accordion-spending-report">
+            <div class="accordion-header">
+                <div class="accordion-title-wrap">
+                    <i data-lucide="file-text" class="icon-report-title"></i>
+                    <h3 class="accordion-title">Spending Report</h3>
+                </div>
+                <span class="accordion-icon">▶</span>
+            </div>
+            <div class="accordion-content">
+                <div class="accordion-content-inner report-body" id="report-body">
+                    <div class="report-header" style="justify-content:flex-end; border:none; padding-top:0;">
+                        <button id="download-report-btn" class="btn btn-primary" style="margin-bottom:16px;">Download
+                            Report</button>
+                    </div>
+                    <div class="report-summary-row">
+                        <div class="report-summary-item">
+                            <span class="rs-label">Total Monthly Spending</span>
+                            <span class="rs-value" id="report-total">$0.00</span>
+                        </div>
+                        <div class="report-summary-item">
+                            <span class="rs-label">Largest Spending Category</span>
+                            <span class="rs-value" id="report-top-category">—</span>
+                        </div>
+                        <div class="report-summary-item">
+                            <span class="rs-label">Total Transactions</span>
+                            <span class="rs-value" id="report-count">0</span>
+                        </div>
+                    </div>
+
+                    <h4 class="report-section-title">Spending by Category</h4>
+                    <div class="report-category-grid" id="report-category-grid"></div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Landing Page Static Sections -->
+    <section id="how-it-works" class="info-section">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step-card glass">
+                <div class="step-icon"><i data-lucide="upload-cloud"></i></div>
+                <h3 class="step-title">Upload</h3>
+                <p class="step-desc">Upload your bank statement CSV.</p>
+            </div>
+            <div class="step-card glass">
+                <div class="step-icon"><i data-lucide="bar-chart-2"></i></div>
+                <h3 class="step-title">Analyze</h3>
+                <p class="step-desc">Spendopia automatically categorizes and analyzes your spending.</p>
+            </div>
+            <div class="step-card glass">
+                <div class="step-icon"><i data-lucide="trending-up"></i></div>
+                <h3 class="step-title">Improve</h3>
+                <p class="step-desc">See hidden money leaks and actionable savings opportunities.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="info-section">
+        <h2 class="section-title">Pricing</h2>
+        <div class="pricing-card glass">
+            <div class="pricing-header">
+                <h3 class="pricing-title">Spendopia Premium</h3>
+                <div class="pricing-price">$9<span class="pricing-period">/month</span></div>
+            </div>
+            <ul class="pricing-features">
+                <li><i data-lucide="check" class="check-icon"></i> Full financial insights</li>
+                <li><i data-lucide="check" class="check-icon"></i> Hidden cost analysis</li>
+                <li><i data-lucide="check" class="check-icon"></i> Savings projections</li>
+                <li><i data-lucide="check" class="check-icon"></i> Unlimited statement uploads</li>
+                <li><i data-lucide="check" class="check-icon"></i> Downloadable reports</li>
+            </ul>
+            <button class="btn btn-primary pricing-btn"
+                onclick="document.getElementById('premium-modal').classList.remove('hidden')">Unlock Full
+                Insights</button>
+        </div>
+    </section>
+
+    <section id="security" class="info-section">
+        <h2 class="section-title">Your Financial Data Stays Private</h2>
+        <div class="security-grid">
+            <div class="security-item glass">
+                <i data-lucide="shield-check" class="sec-icon"></i>
+                <span>Secure analysis</span>
+            </div>
+            <div class="security-item glass">
+                <i data-lucide="trash-2" class="sec-icon"></i>
+                <span>Files deleted after processing</span>
+            </div>
+            <div class="security-item glass">
+                <i data-lucide="lock" class="sec-icon"></i>
+                <span>No banking credentials required</span>
+            </div>
+            <div class="security-item glass">
+                <i data-lucide="cpu" class="sec-icon"></i>
+                <span>Data processed locally when possible</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-logo">
+                <i data-lucide="credit-card"></i> Spendopia
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#security">Security</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Spendopia. All rights reserved.</p>
+            <p class="footer-trust-msg">We never store bank account numbers. Uploaded files are deleted after analysis.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Premium Upgrade Modal -->
+    <div id="premium-modal" class="premium-modal-backdrop hidden">
+        <div class="premium-modal-card">
+            <button class="premium-modal-close" id="premium-modal-close" aria-label="Close">✕</button>
+            <div class="premium-modal-badge">✦ Premium</div>
+            <h2 class="premium-modal-title">Unlock Your Full Financial Picture</h2>
+            <p class="premium-modal-subtitle">Upgrade to Spendopia Premium to reveal the complete 10-year cost breakdown
+                of your spending habits.</p>
+            <ul class="premium-modal-perks">
+                <li><i data-lucide="clock" class="perk-icon"></i> True Cost of Your Habits — full 10-year projection
+                </li>
+                <li><i data-lucide="bar-chart-2" class="perk-icon"></i> Deep-dive category breakdowns &amp; trends</li>
+                <li><i data-lucide="target" class="perk-icon"></i> Personalized savings roadmap</li>
+                <li><i data-lucide="bell" class="perk-icon"></i> Monthly re-analysis reminders</li>
+            </ul>
+            <button class="premium-modal-cta" id="premium-upgrade-btn">Upgrade to Premium</button>
+            <p class="premium-modal-note">No credit card required to start · Cancel anytime</p>
+        </div>
+    </div>
+
+    <!-- Share Roast Modal -->
+    <div id="share-modal" class="premium-modal-backdrop hidden">
+        <div class="premium-modal-card share-modal-card">
+            <button class="premium-modal-close" id="share-modal-close" aria-label="Close">✕</button>
+            <h2 class="premium-modal-title" style="margin-top: 10px;">Share Your Spendopia Roast</h2>
+            <p class="premium-modal-subtitle">Share your Spendopia Score and potential savings.</p>
+            <div class="share-options-grid">
+                <button class="share-option-btn btn-x" id="share-x-btn">
+                    <i data-lucide="twitter"></i> Share on X
+                </button>
+                <button class="share-option-btn btn-linkedin" id="share-linkedin-btn">
+                    <i data-lucide="linkedin"></i> Share on LinkedIn
+                </button>
+                <button class="share-option-btn btn-facebook" id="share-facebook-btn">
+                    <i data-lucide="facebook"></i> Share on Facebook
+                </button>
+                <button class="share-option-btn btn-email" id="share-email-btn">
+                    <i data-lucide="mail"></i> Share via Email
+                </button>
+            </div>
+
+            <div class="share-card-preview" id="share-card-preview-container">
+                <p class="share-card-preview-label">Your Shareable Image</p>
+                <img id="share-card-preview-img" src="" alt="Share Preview" class="share-card-preview-img hidden" />
+                <div class="share-card-preview-placeholder" id="share-card-placeholder">Generating...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="charts.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>
